@@ -1,5 +1,4 @@
 use faer::sparse::{Pair, SparseColMat, SymbolicSparseColMat};
-use faer_ext::IntoFaer;
 
 use super::LinearValues;
 use crate::{
@@ -79,7 +78,11 @@ impl LinearGraph {
         let mut r = faer::Mat::zeros(total_rows, 1);
         let _ = self.factors.iter().fold(0, |row, f| {
             r.subrows_mut(row, f.dim_out())
-                .copy_from(&f.b.view_range(.., ..).into_faer());
+                .copy_from(faer::MatRef::from_column_major_slice(
+                    f.b.as_slice(),
+                    f.dim_out(),
+                    1,
+                ));
             row + f.dim_out()
         });
 
@@ -115,7 +118,6 @@ impl LinearGraph {
 
 #[cfg(test)]
 mod test {
-    use faer_ext::IntoNalgebra;
     use foldhash::HashMap;
     use matrixcompare::assert_matrix_eq;
 
@@ -160,8 +162,8 @@ mod test {
         // Compute the residual and jacobian
         let graph_order = graph.sparsity_pattern(order);
         let DiffResult { value, diff } = graph.residual_jacobian(&graph_order);
-        let value = value.as_ref().into_nalgebra().clone_owned();
-        let diff = diff.to_dense().as_ref().into_nalgebra().clone_owned();
+        let value = crate::linalg::faer_to_nalgebra(value.as_ref());
+        let diff = crate::linalg::faer_to_nalgebra(diff.to_dense().as_ref());
 
         println!("Value: {value}");
         println!("Diff: {diff}");

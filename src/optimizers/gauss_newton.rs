@@ -1,10 +1,9 @@
-use faer_ext::IntoNalgebra;
 
 use super::{BaseOptParams, OptObserverVec, OptResult, Optimizer};
 use crate::{
     containers::{Graph, GraphOrder, Values, ValuesOrder},
     dtype,
-    linalg::DiffResult,
+    linalg::{DiffResult, faer_to_nalgebra},
     linear::{LinearSolver, LinearValues},
 };
 
@@ -87,11 +86,7 @@ impl Optimizer for GaussNewton {
             linear_graph.residual_jacobian(self.graph_order.as_ref().expect("Missing graph order"));
 
         // Solve Ax = b
-        let delta = self
-            .solver
-            .solve_lst_sq(j.as_ref(), r.as_ref())
-            .as_ref()
-            .into_nalgebra()
+        let delta = faer_to_nalgebra(self.solver.solve_lst_sq(j.as_ref(), r.as_ref()).as_ref())
             .column(0)
             .clone_owned();
 
