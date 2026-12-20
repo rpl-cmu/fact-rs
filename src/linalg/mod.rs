@@ -18,6 +18,11 @@ pub use num_dual::Derivative;
 mod nalgebra_wrap;
 pub use nalgebra_wrap::*;
 
+/// Copy a dense faer matrix into a nalgebra matrix
+pub(crate) fn faer_to_nalgebra(m: faer::MatRef<'_, dtype>) -> MatrixX {
+    MatrixX::from_fn(m.nrows(), m.ncols(), |i, j| m[(i, j)])
+}
+
 // ------------------------- MatrixBlocks ------------------------- //
 /// A struct to help with block matrix operations after linearization
 ///

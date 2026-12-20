@@ -1,13 +1,12 @@
 use std::ops::Mul;
 
 use faer::sparse::{SparseColMat, Triplet};
-use faer_ext::IntoNalgebra;
 
 use super::{BaseOptParams, OptError, OptObserverVec, OptParams, OptResult, Optimizer};
 use crate::{
     containers::{Graph, GraphOrder, Values, ValuesOrder},
     dtype,
-    linalg::DiffResult,
+    linalg::{DiffResult, faer_to_nalgebra},
     linear::{LinearSolver, LinearValues},
 };
 
@@ -168,13 +167,10 @@ impl Optimizer for LevenMarquardt {
             let a = &jtj + (&i * self.lambda as f64);
 
             // Solve Ax = b
-            let delta = self
-                .solver
-                .solve_symmetric(a.as_ref(), b.as_ref())
-                .as_ref()
-                .into_nalgebra()
-                .column(0)
-                .clone_owned();
+            let delta =
+                faer_to_nalgebra(self.solver.solve_symmetric(a.as_ref(), b.as_ref()).as_ref())
+                    .column(0)
+                    .clone_owned();
             dx = LinearValues::from_order_and_vector(
                 self.graph_order
                     .as_ref()
